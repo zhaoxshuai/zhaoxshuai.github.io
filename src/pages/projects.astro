@@ -1,27 +1,89 @@
 ---
 import Base from '../layouts/Base.astro';
-const projects = [
-  { name: 'GNM Web', desc: 'Google GNM 人头模型在线演示：上传照片，生成可驱动表情的 3D 人头。官方模型，工程落地。', meta: 'PYTHON · WEB · 3D', href: 'https://gnm-web.go.altare.global/' },
-  { name: 'Trip Planner Agent', desc: '多智能体旅行规划：Python / FastAPI / LangChain / MCP / RAG，个人开源学习项目。', meta: 'PYTHON · LANGCHAIN · MCP', href: 'https://github.com/zhaoxshuai/trip-planner-agent' },
-  { name: 'Fixed Asset Card Demo', desc: '固定资产卡片演示系统：卡片详情、账簿计算、来源与分配信息，Java + TypeScript。', meta: 'JAVA · TYPESCRIPT · SQL', href: 'https://github.com/zhaoxshuai/fixed-asset-card-demo' },
-  { name: '赵帅的博客', desc: '本站。2020 年 Hexo 起步，2026 年以 Astro 重建，33 篇旧文完整迁移，旧链接保留。', meta: 'ASTRO · TYPESCRIPT', href: 'https://github.com/zhaoxshuai/zhaoxshuai.github.io' },
+const others = [
+  { name: 'GNM Web', desc: 'Google GNM 人头模型在线演示，官方模型工程落地', href: 'https://gnm-web.go.altare.global/' },
+  { name: 'Trip Planner Agent', desc: '多智能体旅行规划，FastAPI / LangChain / MCP / RAG', href: 'https://github.com/zhaoxshuai/trip-planner-agent' },
+  { name: 'Fixed Asset Card Demo', desc: '固定资产卡片演示，Java + TypeScript', href: 'https://github.com/zhaoxshuai/fixed-asset-card-demo' },
+  { name: '赵帅的博客', desc: '本站，Astro 黑白编辑风', href: 'https://github.com/zhaoxshuai/zhaoxshuai.github.io' },
 ];
 ---
 <Base title="开源项目 - 赵帅的博客" active="projects">
   <main class="page">
     <div class="page-head">
       <h1 class="page-title">开源项目<span class="en">PROJECTS</span></h1>
-      <div class="stat"><b>{projects.length}</b><br/>PROJECTS</div>
+      <div class="stat"><b id="pr-count">3</b><br/>PULL REQUESTS<br/>AGENTSCOPE JAVA</div>
     </div>
-    <div class="grid">
-      {projects.map(p => (
-        <a class="card" href={p.href} target="_blank" rel="noreferrer">
-          <h3>{p.name}<span>↗</span></h3>
-          <p>{p.desc}</p>
-          <div class="meta">{p.meta}</div>
+    <section class="featured">
+      <div class="feat-head">
+        <div>
+          <div class="feat-tag">OPEN SOURCE CONTRIBUTION</div>
+          <h2><a href="https://github.com/agentscope-ai/agentscope-java" target="_blank" rel="noreferrer">AgentScope Java ↗</a></h2>
+          <p>阿里开源的 Java 智能体框架。给它修 issue：并发安全、二进制相等性契约这类藏在核心代码里的硬问题，复现、修复、补回归测试，走完评审。</p>
+        </div>
+        <div class="feat-stats">
+          <div><b id="stat-total">3</b><span>PR</span></div>
+          <div><b id="stat-approved">1</b><span>APPROVED</span></div>
+          <div><b id="stat-merged">0</b><span>MERGED</span></div>
+        </div>
+      </div>
+      <div id="pr-list" class="pr-list"><div class="pr-loading">正在从 GitHub 拉取 PR 状态…</div></div>
+      <div class="feat-foot">状态实时来自 GitHub API · <a href="https://github.com/pulls?q=is%3Apr+author%3Azhaoxshuai+repo%3Aagentscope-ai%2Fagentscope-java" target="_blank" rel="noreferrer">在 GitHub 查看全部 ↗</a></div>
+    </section>
+    <h3 class="others-title">其他项目<span>OTHER PROJECTS</span></h3>
+    <div class="others">
+      {others.map(p => (
+        <a class="other-row" href={p.href} target="_blank" rel="noreferrer">
+          <span class="name">{p.name}</span><span class="desc">{p.desc}</span><span class="arrow">↗</span>
         </a>
       ))}
     </div>
   </main>
   <footer><span>© ZHAO XIAOSHUAI</span><span>GITHUB.COM/ZHAOXSHUAI</span></footer>
 </Base>
+<script>
+  const REPO = 'agentscope-ai/agentscope-java';
+  const fallback = [
+    { number: 5323, title: 'fix(core): align binary ValueEquality with canonical Base64 hashing', created_at: '2026-12-30', status: 'review' },
+    { number: 5285, title: 'fix(permission): synchronize rule table access in PermissionEngine', created_at: '2026-12-28', status: 'approved' },
+    { number: 5286, title: 'Fix (redis) : RedisAgentStateStore atomic list save', created_at: '2026-12-28', status: 'closed' },
+  ];
+  const LABEL = { merged: ['已合并 MERGED','st-merged'], approved: ['已批准 APPROVED','st-approved'], changes: ['待修改 CHANGES REQUESTED','st-changes'], review: ['评审中 IN REVIEW','st-review'], open: ['已提交 OPEN','st-open'], closed: ['已关闭 CLOSED','st-closed'] };
+  function render(prs) {
+    document.getElementById('pr-list').innerHTML = prs.map(p => {
+      const [label, cls] = LABEL[p.status] || LABEL.open;
+      return `<a class="pr-row" href="https://github.com/${REPO}/pull/${p.number}" target="_blank" rel="noreferrer"><span class="pr-num">#${p.number}</span><span class="pr-title">${p.title.replace(/</g,'&lt;')}</span><span class="pr-date">${(p.created_at||'').slice(0,10)}</span><span class="pr-badge ${cls}"><i></i>${label}</span></a>`;
+    }).join('');
+    document.getElementById('pr-count').textContent = prs.length;
+    document.getElementById('stat-total').textContent = prs.length;
+    document.getElementById('stat-approved').textContent = prs.filter(p => p.status === 'approved').length;
+    document.getElementById('stat-merged').textContent = prs.filter(p => p.status === 'merged').length;
+  }
+  async function load() {
+    try {
+      const q = encodeURIComponent(`repo:${REPO} author:zhaoxshuai type:pr`);
+      const res = await fetch(`https://api.github.com/search/issues?q=${q}&per_page=50`);
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      const prs = await Promise.all(data.items.map(async it => {
+        let status = it.state === 'closed' ? 'closed' : 'open';
+        try {
+          const d = await (await fetch(`https://api.github.com/repos/${REPO}/pulls/${it.number}`)).json();
+          if (d.merged) status = 'merged';
+          else if (it.state === 'open') {
+            const reviews = await (await fetch(`https://api.github.com/repos/${REPO}/pulls/${it.number}/reviews`)).json();
+            const last = {};
+            for (const r of reviews) if (r.state === 'APPROVED' || r.state === 'CHANGES_REQUESTED') last[r.user.login] = r.state;
+            const states = Object.values(last);
+            if (states.includes('CHANGES_REQUESTED')) status = 'changes';
+            else if (states.includes('APPROVED')) status = 'approved';
+            else if (reviews.length) status = 'review';
+          }
+        } catch {}
+        return { number: it.number, title: it.title, created_at: it.created_at, status };
+      }));
+      prs.sort((a, b) => b.number - a.number);
+      render(prs.length ? prs : fallback);
+    } catch { render(fallback); }
+  }
+  load();
+</script>
