@@ -1,5 +1,4 @@
 ---
-import '@fontsource/dancing-script/700.css';
 import '../styles/global.css';
 const { title = '赵帅的博客', active = '' } = Astro.props;
 const links = [
@@ -15,6 +14,8 @@ const links = [
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。" />
 </head>

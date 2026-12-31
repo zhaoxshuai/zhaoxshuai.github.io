@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { posts } from '../../data/posts';
+import { getPosts } from '../../lib/posts';
+const posts = await getPosts();
 ---
 <Base title="文章 - 赵帅的博客" active="articles">
   <main class="page">
