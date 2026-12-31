@@ -73,7 +73,7 @@ const others = [
           const d = await (await fetch(`https://api.github.com/repos/${REPO}/pulls/${it.number}`)).json();
           if (d.merged) status = 'merged';
           else if (it.state === 'open') {
-            const reviews = await (await fetch(`https://api.github.com/repos/${REPO}/pulls/${it.number}/reviews`)).json();
+            const rres = await fetch(`https://api.github.com/repos/${REPO}/pulls/${it.number}/reviews`); if (!rres.ok) throw new Error(rres.status); const reviews = await rres.json();
             const last = {};
             for (const r of reviews) if (r.state === 'APPROVED' || r.state === 'CHANGES_REQUESTED') last[r.user.login] = r.state;
             const states = Object.values(last);
@@ -82,6 +82,8 @@ const others = [
             else if (reviews.length) status = 'review';
           }
         } catch {}
+        const known = fallback.find(f => f.number === it.number);
+        if (known && status === 'open' && known.status !== 'open') status = known.status;
         return { number: it.number, title: it.title, created_at: it.created_at, status };
       }));
       prs.sort((a, b) => b.number - a.number);
@@ -90,7 +92,7 @@ const others = [
   }
   fetch(`https://api.github.com/repos/${REPO}`).then(r => r.json()).then(d => {
     const n = d.stargazers_count;
-    document.getElementById('star-total').textContent = n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : n;
+    if (typeof n === 'number') document.getElementById('star-total').textContent = n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : n;
   }).catch(() => {});
   const motto = '学习是一场没有终点的旅行';
   const mel = document.getElementById('journey-typed');
