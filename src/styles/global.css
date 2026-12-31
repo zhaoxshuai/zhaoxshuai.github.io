@@ -224,3 +224,4 @@ footer{flex:none;border-top:1px solid var(--line);padding:20px 28px;display:flex
 .other-row .desc{color:#999}
 .other-row:hover .desc{color:#444}
 @media(max-width:760px){.pr-row{grid-template-columns:64px 1fr;grid-template-rows:auto auto}.pr-date{display:none}.other-row{grid-template-columns:1fr auto}.other-row .desc{display:none}.feat-head{padding:28px 24px}.pr-row{padding:18px 24px}}
+.logo>span:last-child{color:#fff;font-weight:800;font-size:17px;letter-spacing:.22em;margin-left:2px}
