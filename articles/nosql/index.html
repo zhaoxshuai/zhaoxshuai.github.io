@@ -1,12 +1,19 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NoSQL介绍 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">REDIS</div><h1>NoSQL介绍</h1><div class="meta">2020-09-21 · 赵帅</div><div class="body"><h1 id="NoSQL"><a href="#NoSQL" class="headerlink" title="NoSQL:"></a>NoSQL:</h1><p>数据类型：聚合模型</p>
-<h1 id="MongoDB："><a href="#MongoDB：" class="headerlink" title="MongoDB："></a>MongoDB：</h1><p>基于分布式文件存储的数据库。介于关系型数据库和非关系型数据库之间的产品。</p>
-<h1 id="NoSQL数据库的四大类："><a href="#NoSQL数据库的四大类：" class="headerlink" title="NoSQL数据库的四大类："></a>NoSQL数据库的四大类：</h1><p>KV键值、文件型数据库（BSON格式较多）、列存储数据库、图关系数据库。四者比对如下：</p>
-<p><img src="/blogimg/image-20200921222249034.png" srcset="/img/loading.gif" alt="image-20200921222249034"></p>
-<h1 id="在分布式数据库中CAP原理CAP-BASE："><a href="#在分布式数据库中CAP原理CAP-BASE：" class="headerlink" title="在分布式数据库中CAP原理CAP+BASE："></a>在分布式数据库中CAP原理CAP+BASE：</h1><h2 id="传统的ACID分别是什么：（关系型数据库）"><a href="#传统的ACID分别是什么：（关系型数据库）" class="headerlink" title="传统的ACID分别是什么：（关系型数据库）"></a>传统的ACID分别是什么：（关系型数据库）</h2><p>A(Atomicity)原子性</p>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NoSQL介绍 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">REDIS</div><h1>NoSQL介绍</h1><div class="meta">2020-09-21 · 赵帅</div><div class="body"><h1 id="nosql">NoSQL:</h1>
+<p>数据类型：聚合模型</p>
+<h1 id="mongodb">MongoDB：</h1>
+<p>基于分布式文件存储的数据库。介于关系型数据库和非关系型数据库之间的产品。</p>
+<h1 id="nosql数据库的四大类">NoSQL数据库的四大类：</h1>
+<p>KV键值、文件型数据库（BSON格式较多）、列存储数据库、图关系数据库。四者比对如下：</p>
+<p><img src="/blogimg/image-20200921222249034.png" alt="image-20200921222249034"></p>
+<h1 id="在分布式数据库中cap原理capbase">在分布式数据库中CAP原理CAP+BASE：</h1>
+<h2 id="传统的acid分别是什么关系型数据库">传统的ACID分别是什么：（关系型数据库）</h2>
+<p>A(Atomicity)原子性</p>
 <p>C(Consistency)一致性</p>
 <p>I(Isolation)独立性</p>
 <p>D(Durability)持久性</p>
-<p><img src="/blogimg/image-20200921223104548.png" srcset="/img/loading.gif" alt="image-20200921223104548"></p>
-<h2 id="CAP"><a href="#CAP" class="headerlink" title="CAP:"></a>CAP:</h2><p>C:Consisteny(强一致性)</p>
+<p><img src="/blogimg/image-20200921223104548.png" alt="image-20200921223104548"></p>
+<h2 id="cap">CAP:</h2>
+<p>C:Consisteny(强一致性)</p>
 <p>A:Availability(可用性)</p>
-<p>P:Partition tolerance(分区容错性)</p></div></main><footer><span>© ZHAO XIAOSHUAI</span><a href="/articles">← 全部文章</a></footer><dialog id="contact-dialog"><div class="contact"><div class="cap"><span>CONTACT / 联系方式</span><button id="close-contact" aria-label="关闭">×</button></div><h2>Let's Connect.</h2><a class="row" href="https://github.com/zhaoxshuai" target="_blank" rel="noreferrer"><span>GITHUB</span><span>github.com/zhaoxshuai ↗</span></a><a class="row" href="mailto:746185810@qq.com"><span>EMAIL</span><span>746185810@qq.com ↗</span></a></div></dialog><script type="module">var e=document.getElementById(`contact-dialog`);document.getElementById(`open-contact`)?.addEventListener(`click`,t=>{t.preventDefault(),e.showModal()}),document.getElementById(`close-contact`)?.addEventListener(`click`,()=>e.close()),e.addEventListener(`click`,t=>{t.target===e&&e.close()});</script></body></html>
+<p>P:Partition tolerance(分区容错性)</p>
+</div></main><footer><span>© ZHAO XIAOSHUAI</span><a href="/articles">← 全部文章</a></footer><dialog id="contact-dialog"><div class="contact"><div class="cap"><span>CONTACT / 联系方式</span><button id="close-contact" aria-label="关闭">×</button></div><h2>Let's Connect.</h2><a class="row" href="https://github.com/zhaoxshuai" target="_blank" rel="noreferrer"><span>GITHUB</span><span>github.com/zhaoxshuai ↗</span></a><a class="row" href="mailto:746185810@qq.com"><span>EMAIL</span><span>746185810@qq.com ↗</span></a></div></dialog><script type="module">var e=document.getElementById(`contact-dialog`);document.getElementById(`open-contact`)?.addEventListener(`click`,t=>{t.preventDefault(),e.showModal()}),document.getElementById(`close-contact`)?.addEventListener(`click`,()=>e.close()),e.addEventListener(`click`,t=>{t.target===e&&e.close()});</script></body></html>

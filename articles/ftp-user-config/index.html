@@ -15,19 +15,17 @@
 <p>首先通过vi命令打开ftp服务器配置文件：</p>
 <p><code>vi /etc/vsftpd/vsftpd.conf</code></p>
 <p>找到</p>
-<pre><code>#chroot_list_enable=YES
-
-# (default follows)
-
-#chroot_list_file=/etc/vsftpd.chroot_list
-</code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>#chroot_list_enable=YES</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># (default follows)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>#chroot_list_file=/etc/vsftpd.chroot_list</span></span></code></pre>
 <p>修改为：</p>
-<pre><code>chroot_list_enable=YES
-
-# (default follows)
-
-chroot_list_file=/etc/vsftpd/chroot_list
-</code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>chroot_list_enable=YES</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># (default follows)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>chroot_list_file=/etc/vsftpd/chroot_list</span></span></code></pre>
 <p>chroot_list_enable=YES： 表示对用户访问进行限制
 chroot_list_file=/etc/vsftpd/chroot_list 表示对chroot_list里面指定的用户进行限制 下一个步骤用户清单就会对chroot_list 这个文件进行编辑</p>
 <p><img src="/blogimg/image-20200425093532375.png" alt="image-20200425093532375"></p>

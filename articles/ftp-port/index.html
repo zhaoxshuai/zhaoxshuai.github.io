@@ -5,12 +5,11 @@
 <p>打开配置文件：</p>
 <p><code>vi /etc/vsftpd/vsftpd.conf</code>
 在最后添加：</p>
-<pre><code>pasv_enable=YES
-
-pasv_min_port=30000
-
-pasv_max_port=30010
-</code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>pasv_enable=YES</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>pasv_min_port=30000</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>pasv_max_port=30010</span></span></code></pre>
 <p>这表示使用被动模式，用于传输数据的端口分配从30000-30010之间。
 在后续的Linux开放端口教程中也会做相应的配合工作。</p>
 <p><img src="/blogimg/image-20200425124236426.png" alt="image-20200425124236426"></p>

@@ -1,116 +1,112 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>3.将 Eureka 改造为高可用集群 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">SPRINGCLOUD</div><h1>3.将 Eureka 改造为高可用集群</h1><div class="meta">2020-04-18 · 赵帅</div><div class="body"><h2>将Eureka改造为高可用集群单机</h2>
-<h2>Eureka Server的致命缺陷</h2>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>3.将 Eureka 改造为高可用集群 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">SPRINGCLOUD</div><h1>3.将 Eureka 改造为高可用集群</h1><div class="meta">2020-04-18 · 赵帅</div><div class="body"><h2 id="将eureka改造为高可用集群单机">将Eureka改造为高可用集群单机</h2>
+<h2 id="eureka-server的致命缺陷">Eureka Server的致命缺陷</h2>
 <p>简单的服务注册中心Eureka Server与服务提供者Eureka Client的网络拓扑图</p>
 <p><img src="/blogimg/640.png" alt="在这里插入图片描述"></p>
 <p>这种配置方式有以下致命缺陷：</p>
 <p>​	· 当成千上万的服务提供者都向它单节点的服务注册中心进行注册时，它的负载是非常高的。</p>
 <p>​	· 一旦这个单节点的服务注册中心挂掉，则所有服务提供者的注册信息都将变得不可用</p>
-<h2>创建eureka-ha子模块（high available的缩写）</h2>
+<h2 id="创建eureka-ha子模块high-available的缩写">创建eureka-ha子模块（high available的缩写）</h2>
 <p>创建单独的子模块eureka-ha</p>
 <p>修改application.yml</p>
-<pre><code>---
-# 高可用节点1的配置
-server:
-  port: 8771
-spring:
-  # 节点1的签名
-  profiles:
-    active: peer1
-  # 服务名保持一致
-  application:
-    name: eureka-ha
-eureka:
-  instance:
-    hostname: peer1
-    prefer-ip-address: false
-  client:
-    # 进行注册（高可用配置、默认配置）
-    register-with-eureka: true
-    # 获取注册信息（高可用配置、默认配置）
-    fetch-registry: true
-    service-url:
-      # 节点1向节点2、3进行服务注册
-      defaultZone: http://localhost:8772/eureka/,http://localhost:8773/eureka/
-
----
-  # 高可用节点2的配置
-server:
-  port: 8772
-spring:
-  # 节点2的签名
-  profiles: peer2
-  # 服务名保持一致
-  application:
-    name: eureka-ha
-eureka:
-  instance:
-    hostname: peer2
-    prefer-ip-address: false
-  client:
-    # 进行注册（高可用配置、默认配置）
-    register-with-eureka: true
-    # 获取注册信息（高可用配置、默认配置）
-    fetch-registry: true
-    service-url:
-      # 节点2向节点1、3进行服务注册
-      defaultZone: http://localhost:8771/eureka/,http://localhost:8773/eureka/
-
----
-# 高可用节点3的配置
-server:
-  port: 8773
-spring:
-  # 节点3的签名
-  profiles: peer3
-  # 服务名保持一致
-  application:
-    name: eureka-ha
-eureka:
-  instance:
-    hostname: peer3
-    prefer-ip-address: false
-  client:
-    # 进行注册（高可用配置、默认配置）
-    register-with-eureka: true
-    # 获取注册信息（高可用配置、默认配置）
-    fetch-registry: true
-    service-url:
-      # 节点2向节点1、3进行服务注册
-      defaultZone: http://localhost:8771/eureka/,http://localhost:8772/eureka/
-
-</code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>---</span></span>
+<span class="line"><span># 高可用节点1的配置</span></span>
+<span class="line"><span>server:</span></span>
+<span class="line"><span>  port: 8771</span></span>
+<span class="line"><span>spring:</span></span>
+<span class="line"><span>  # 节点1的签名</span></span>
+<span class="line"><span>  profiles:</span></span>
+<span class="line"><span>    active: peer1</span></span>
+<span class="line"><span>  # 服务名保持一致</span></span>
+<span class="line"><span>  application:</span></span>
+<span class="line"><span>    name: eureka-ha</span></span>
+<span class="line"><span>eureka:</span></span>
+<span class="line"><span>  instance:</span></span>
+<span class="line"><span>    hostname: peer1</span></span>
+<span class="line"><span>    prefer-ip-address: false</span></span>
+<span class="line"><span>  client:</span></span>
+<span class="line"><span>    # 进行注册（高可用配置、默认配置）</span></span>
+<span class="line"><span>    register-with-eureka: true</span></span>
+<span class="line"><span>    # 获取注册信息（高可用配置、默认配置）</span></span>
+<span class="line"><span>    fetch-registry: true</span></span>
+<span class="line"><span>    service-url:</span></span>
+<span class="line"><span>      # 节点1向节点2、3进行服务注册</span></span>
+<span class="line"><span>      defaultZone: http://localhost:8772/eureka/,http://localhost:8773/eureka/</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>---</span></span>
+<span class="line"><span>  # 高可用节点2的配置</span></span>
+<span class="line"><span>server:</span></span>
+<span class="line"><span>  port: 8772</span></span>
+<span class="line"><span>spring:</span></span>
+<span class="line"><span>  # 节点2的签名</span></span>
+<span class="line"><span>  profiles: peer2</span></span>
+<span class="line"><span>  # 服务名保持一致</span></span>
+<span class="line"><span>  application:</span></span>
+<span class="line"><span>    name: eureka-ha</span></span>
+<span class="line"><span>eureka:</span></span>
+<span class="line"><span>  instance:</span></span>
+<span class="line"><span>    hostname: peer2</span></span>
+<span class="line"><span>    prefer-ip-address: false</span></span>
+<span class="line"><span>  client:</span></span>
+<span class="line"><span>    # 进行注册（高可用配置、默认配置）</span></span>
+<span class="line"><span>    register-with-eureka: true</span></span>
+<span class="line"><span>    # 获取注册信息（高可用配置、默认配置）</span></span>
+<span class="line"><span>    fetch-registry: true</span></span>
+<span class="line"><span>    service-url:</span></span>
+<span class="line"><span>      # 节点2向节点1、3进行服务注册</span></span>
+<span class="line"><span>      defaultZone: http://localhost:8771/eureka/,http://localhost:8773/eureka/</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>---</span></span>
+<span class="line"><span># 高可用节点3的配置</span></span>
+<span class="line"><span>server:</span></span>
+<span class="line"><span>  port: 8773</span></span>
+<span class="line"><span>spring:</span></span>
+<span class="line"><span>  # 节点3的签名</span></span>
+<span class="line"><span>  profiles: peer3</span></span>
+<span class="line"><span>  # 服务名保持一致</span></span>
+<span class="line"><span>  application:</span></span>
+<span class="line"><span>    name: eureka-ha</span></span>
+<span class="line"><span>eureka:</span></span>
+<span class="line"><span>  instance:</span></span>
+<span class="line"><span>    hostname: peer3</span></span>
+<span class="line"><span>    prefer-ip-address: false</span></span>
+<span class="line"><span>  client:</span></span>
+<span class="line"><span>    # 进行注册（高可用配置、默认配置）</span></span>
+<span class="line"><span>    register-with-eureka: true</span></span>
+<span class="line"><span>    # 获取注册信息（高可用配置、默认配置）</span></span>
+<span class="line"><span>    fetch-registry: true</span></span>
+<span class="line"><span>    service-url:</span></span>
+<span class="line"><span>      # 节点2向节点1、3进行服务注册</span></span>
+<span class="line"><span>      defaultZone: http://localhost:8771/eureka/,http://localhost:8772/eureka/</span></span></code></pre>
 <p>代码重点：</p>
-<p>​	· 在yml文件中，通过---来区分多个文件，减少配置文件个数。</p>
+<p>​	· 在yml文件中，通过—来区分多个文件，减少配置文件个数。</p>
 <p>​	· 高可用配置中的节点，每个节点的端口号不同</p>
 <p>​	· 高可用配置中的节点，所有节点的服务名相同，即spring.application.name相同</p>
 <p>​	· 高可用配置中的节点，默认情况下，<code>register-with-eureka: true</code>、<code>fetch-registry: true</code></p>
 <p>​	· 高可用配置中的节点，需要向除自己之外的节点进行服务注册</p>
 <p>​	· 高可用配置中，设置了每个节点的标签</p>
-<pre><code>spring:
-  # 节点1的签名
-  profiles:
-    active: peer1
-</code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>spring:</span></span>
+<span class="line"><span>  # 节点1的签名</span></span>
+<span class="line"><span>  profiles:</span></span>
+<span class="line"><span>    active: peer1</span></span></code></pre>
 <p>通过此标签来区分到底启动哪个配置页。</p>
-<h2>修改EurekaHaApplication启动类</h2>
+<h2 id="修改eurekahaapplication启动类">修改EurekaHaApplication启动类</h2>
 <p>和eureka一样，添加<code>@EnableEurekaServer</code></p>
-<pre><code>package com.test.springcloud;
-
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cloud.netflix.eureka.server.EnableEurekaServer;
-
-@SpringBootApplication
-@EnableEurekaServer
-public class EurekaHaApplication {
-
-    public static void main(String[] args) {
-        SpringApplication.run(EurekaHaApplication.class, args);
-    }
-
-}
-</code></pre>
-<h2>启动三节点Eureka</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>package com.test.springcloud;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>import org.springframework.boot.SpringApplication;</span></span>
+<span class="line"><span>import org.springframework.boot.autoconfigure.SpringBootApplication;</span></span>
+<span class="line"><span>import org.springframework.cloud.netflix.eureka.server.EnableEurekaServer;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>@SpringBootApplication</span></span>
+<span class="line"><span>@EnableEurekaServer</span></span>
+<span class="line"><span>public class EurekaHaApplication {</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public static void main(String[] args) {</span></span>
+<span class="line"><span>        SpringApplication.run(EurekaHaApplication.class, args);</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>}</span></span></code></pre>
+<h2 id="启动三节点eureka">启动三节点Eureka</h2>
 <p>因为是集群，所以要启动三个端口不同的实例，端口已经是yml文件中进行了设置。</p>
 <p>在Edit configuration里自行设置三个运行配置，分别对应三个配置文件，注意图中箭头的设置。</p>
 <p><img src="/blogimg/image-20200427134609618.png" alt="image-20200427134609618"></p>

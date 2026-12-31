@@ -1,126 +1,120 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>4.远程调用服务 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">SPRINGCLOUD</div><h1>4.远程调用服务</h1><div class="meta">2020-04-30 · 赵帅</div><div class="body"><h1>1、需要三个角色</h1>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>4.远程调用服务 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">SPRINGCLOUD</div><h1>4.远程调用服务</h1><div class="meta">2020-04-30 · 赵帅</div><div class="body"><h1 id="1需要三个角色">1、需要三个角色</h1>
 <p>服务注册中心（eureka-server）、服务提供者（data-server）、服务消费者，其中服务注册中心就是我们上一篇的Eureka单机版启动既可，流程是首先启动注册中心，服务提供者生产服务并注册到服务中心中，消费者从服务中心中获取服务并执行。</p>
-<h1>服务提供者：使用data-server</h1>
+<h1 id="服务提供者使用data-server">服务提供者：使用data-server</h1>
 <p>子模块不需要做更改。</p>
 <p>可以使用**@EnableDiscoveryClient代替@EnableEurekaClient**</p>
-<h2>两者区别：</h2>
+<h2 id="两者区别">两者区别：</h2>
 <p>注解@EnableEurekaClient上有@EnableDiscoveryClient注解，可以说基本就是@EnableEurekaClient上有@EnableDiscoveryClient功能，另外上面的注释中提到，其实@EnableEurekaClient注解就是一种方便使用eureka的注解而已，可以说使用其他的注册中心后，都可以使用@EnableDiscoveryClient注解，但是使用@EnableEurekaClient的情景，就是在服务采用eureka作为注册中心的时候，使用场景较为单一。</p>
-<h1>服务消费者：新建service-feign子模块</h1>
+<h1 id="服务消费者新建service-feign子模块">服务消费者：新建service-feign子模块</h1>
 <p>创建子模块service-feign</p>
 <p>pom.xml</p>
-<pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
-&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
-         xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
-    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
-    &lt;parent&gt;
-        &lt;groupId&gt;com.test.springcloud&lt;/groupId&gt;
-        &lt;artifactId&gt;springcloud&lt;/artifactId&gt;
-        &lt;version&gt;1.0&lt;/version&gt;
-        &lt;relativePath/&gt; &lt;!-- lookup parent from repository --&gt;
-    &lt;/parent&gt;
-    &lt;groupId&gt;com.test.springcloud&lt;/groupId&gt;
-    &lt;artifactId&gt;service-feign&lt;/artifactId&gt;
-    &lt;version&gt;0.0.1-SNAPSHOT&lt;/version&gt;
-    &lt;name&gt;service-feign&lt;/name&gt;
-    &lt;description&gt;服务消费者&lt;/description&gt;
-
-    &lt;dependencies&gt;
-        &lt;dependency&gt;
-            &lt;groupId&gt;org.springframework.cloud&lt;/groupId&gt;
-            &lt;artifactId&gt;spring-cloud-starter-openfeign&lt;/artifactId&gt;
-        &lt;/dependency&gt;
-    &lt;/dependencies&gt;
-
-&lt;/project&gt;
-</code></pre>
-<h2>然后在主程序引入：</h2>
-<pre><code>@EnableFeignClients
-
-@EnableEurekaClient
-</code></pre>
-<h2>之后，修改application.yml</h2>
-<pre><code>server:
-  port: 8766
-spring:
-  application:
-    name: service-feign-2
-eureka:
-  client:
-    service-url:
-      defaultZone: http://localhost:8761/eureka
-</code></pre>
-<h1>远程调用</h1>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span></span>
+<span class="line"><span>&lt;project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"</span></span>
+<span class="line"><span>         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;</span></span>
+<span class="line"><span>    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;</span></span>
+<span class="line"><span>    &lt;parent&gt;</span></span>
+<span class="line"><span>        &lt;groupId&gt;com.test.springcloud&lt;/groupId&gt;</span></span>
+<span class="line"><span>        &lt;artifactId&gt;springcloud&lt;/artifactId&gt;</span></span>
+<span class="line"><span>        &lt;version&gt;1.0&lt;/version&gt;</span></span>
+<span class="line"><span>        &lt;relativePath/&gt; &lt;!-- lookup parent from repository --&gt;</span></span>
+<span class="line"><span>    &lt;/parent&gt;</span></span>
+<span class="line"><span>    &lt;groupId&gt;com.test.springcloud&lt;/groupId&gt;</span></span>
+<span class="line"><span>    &lt;artifactId&gt;service-feign&lt;/artifactId&gt;</span></span>
+<span class="line"><span>    &lt;version&gt;0.0.1-SNAPSHOT&lt;/version&gt;</span></span>
+<span class="line"><span>    &lt;name&gt;service-feign&lt;/name&gt;</span></span>
+<span class="line"><span>    &lt;description&gt;服务消费者&lt;/description&gt;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    &lt;dependencies&gt;</span></span>
+<span class="line"><span>        &lt;dependency&gt;</span></span>
+<span class="line"><span>            &lt;groupId&gt;org.springframework.cloud&lt;/groupId&gt;</span></span>
+<span class="line"><span>            &lt;artifactId&gt;spring-cloud-starter-openfeign&lt;/artifactId&gt;</span></span>
+<span class="line"><span>        &lt;/dependency&gt;</span></span>
+<span class="line"><span>    &lt;/dependencies&gt;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>&lt;/project&gt;</span></span></code></pre>
+<h2 id="然后在主程序引入">然后在主程序引入：</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>@EnableFeignClients</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>@EnableEurekaClient</span></span></code></pre>
+<h2 id="之后修改applicationyml">之后，修改application.yml</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>server:</span></span>
+<span class="line"><span>  port: 8766</span></span>
+<span class="line"><span>spring:</span></span>
+<span class="line"><span>  application:</span></span>
+<span class="line"><span>    name: service-feign-2</span></span>
+<span class="line"><span>eureka:</span></span>
+<span class="line"><span>  client:</span></span>
+<span class="line"><span>    service-url:</span></span>
+<span class="line"><span>      defaultZone: http://localhost:8761/eureka</span></span></code></pre>
+<h1 id="远程调用">远程调用</h1>
 <p>首先回顾一下data-server，它提供了一个上述eureka-hi服务提供了一个RESTful风格的接口：</p>
 <p>TestController.java</p>
-<pre><code>@RestController
-public class TestController {
-
-    /*
-    *  获取端口号
-    * */
-    @Value(&quot;${server.port}&quot;)
-    private String port;
-
-    /*
-    *  定义一个简单接口
-    * */
-    @GetMapping(&quot;/hi/{name}&quot;)
-    public String home(@PathVariable String name){
-        return &quot;hi &quot; + name + &quot;,I am from port :&quot; + port;
-    }
-}
-</code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>@RestController</span></span>
+<span class="line"><span>public class TestController {</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    /*</span></span>
+<span class="line"><span>    *  获取端口号</span></span>
+<span class="line"><span>    * */</span></span>
+<span class="line"><span>    @Value("${server.port}")</span></span>
+<span class="line"><span>    private String port;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    /*</span></span>
+<span class="line"><span>    *  定义一个简单接口</span></span>
+<span class="line"><span>    * */</span></span>
+<span class="line"><span>    @GetMapping("/hi/{name}")</span></span>
+<span class="line"><span>    public String home(@PathVariable String name){</span></span>
+<span class="line"><span>        return "hi " + name + ",I am from port :" + port;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre>
 <ul>
 <li>行为：GET</li>
 <li>资源：/hi/{name}</li>
 </ul>
 <p>在service-feign模块中编写调用data-server提供的接口的本地接口ServiceHi.java,如下：</p>
-<pre><code>/**
- * &lt;p&gt;一个Feign服务消费者接口&lt;/p&gt;
- **/
-@FeignClient(value = &quot;data-server&quot;)
-public interface ServiceHi {
-
-    /**
-     * &lt;p&gt;通过Feign伪Http客户端调用service-hi提供的服务&lt;/p&gt;
-     **/
-    @GetMapping(&quot;/hi/{name}&quot;)
-    String sayHiFromServiceHi(@PathVariable(value = &quot;name&quot;) String name);
-}
-</code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>/**</span></span>
+<span class="line"><span> * &lt;p&gt;一个Feign服务消费者接口&lt;/p&gt;</span></span>
+<span class="line"><span> **/</span></span>
+<span class="line"><span>@FeignClient(value = "data-server")</span></span>
+<span class="line"><span>public interface ServiceHi {</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    /**</span></span>
+<span class="line"><span>     * &lt;p&gt;通过Feign伪Http客户端调用service-hi提供的服务&lt;/p&gt;</span></span>
+<span class="line"><span>     **/</span></span>
+<span class="line"><span>    @GetMapping("/hi/{name}")</span></span>
+<span class="line"><span>    String sayHiFromServiceHi(@PathVariable(value = "name") String name);</span></span>
+<span class="line"><span>}</span></span></code></pre>
 <p>说明：</p>
-<p>​	—通过@FeignClient标识当前接口是一个Feign客户端，<code>value = &quot;data-server&quot;</code>表示其针对的是名为data-server的服务。</p>
+<p>​	—通过@FeignClient标识当前接口是一个Feign客户端，<code>value = "data-server"</code>表示其针对的是名为data-server的服务。</p>
 <p>​	— data-server则是我们data-server子模块的spring.application.name，这个name已经在eureka注册过。</p>
 <p>​	— sayHiFromServiceHi方法为伪成Http客户端方法，与data-server的[GET] /hi/{name} 服务接口相对应。</p>
 <p>之后，新建HelloController.java</p>
-<pre><code>package com.test.springcloud.controller;
-
-
-import com.test.springcloud.service.ServiceHi;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
-
-import javax.annotation.Resource;
-
-
-/*
-* 服务消费控制层
-* */
-@RestController
-public class HelloController {
-
-    @Resource
-    private ServiceHi serviceHi;
-
-    @GetMapping(&quot;/hello/{name}&quot;)
-    public String sayHi(@PathVariable String name){
-
-        return serviceHi.sayHiFromServiceHi(name);
-    }
-}
-</code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>package com.test.springcloud.controller;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>import com.test.springcloud.service.ServiceHi;</span></span>
+<span class="line"><span>import org.springframework.beans.factory.annotation.Autowired;</span></span>
+<span class="line"><span>import org.springframework.web.bind.annotation.GetMapping;</span></span>
+<span class="line"><span>import org.springframework.web.bind.annotation.PathVariable;</span></span>
+<span class="line"><span>import org.springframework.web.bind.annotation.RestController;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>import javax.annotation.Resource;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>/*</span></span>
+<span class="line"><span>* 服务消费控制层</span></span>
+<span class="line"><span>* */</span></span>
+<span class="line"><span>@RestController</span></span>
+<span class="line"><span>public class HelloController {</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    @Resource</span></span>
+<span class="line"><span>    private ServiceHi serviceHi;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    @GetMapping("/hello/{name}")</span></span>
+<span class="line"><span>    public String sayHi(@PathVariable String name){</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        return serviceHi.sayHiFromServiceHi(name);</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre>
 <p>重点：</p>
 <p>​	—— serviceHi.sayHiFromServiceHi(name)即通过Feign调用伪Http客户端的服务接口。</p>
 <p>已经全部配置完毕，依次启动eureka-server、data-server和service-feign。可以看到俩个服务都已经在eureka注册。</p>
@@ -128,7 +122,7 @@ public class HelloController {
 <p>在该调用中，Feign并不需要指定端口号，它并不知道这个方法所在的服务提供者现在在哪个端口运行，我们只需要向eureka寻求服务。</p>
 <p>三个模块的拓扑图如下：</p>
 <p><img src="/blogimg/640-8210992.png" alt="在这里插入图片描述"></p>
-<h1>测试Feign负载均衡</h1>
+<h1 id="测试feign负载均衡">测试Feign负载均衡</h1>
 <p>Feign会对服务调用进行负载平衡，需要同时打开两个data-server服务，由于在同一台电脑上，就得把端口号从8763改为8764，然后同时开启8763和8764两个服务。</p>
 <p>要同时运行两个端口不同的相同服务，需要在run configuration里面把allow parallle打开：</p>
 <p>可以看到有两个data-server进行了注册。</p>

@@ -1,75 +1,70 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2.创建服务提供者并在 Eureka 进行注册 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">SPRINGCLOUD</div><h1>2.创建服务提供者并在 Eureka 进行注册</h1><div class="meta">2020-04-15 · 赵帅</div><div class="body"><h1>创建子工程data-server</h1>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2.创建服务提供者并在 Eureka 进行注册 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">SPRINGCLOUD</div><h1>2.创建服务提供者并在 Eureka 进行注册</h1><div class="meta">2020-04-15 · 赵帅</div><div class="body"><h1 id="创建子工程data-server">创建子工程data-server</h1>
 <p>配置pom.xml</p>
-<pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
-&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
-         xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
-    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
-    &lt;groupId&gt;com.test.springcloud&lt;/groupId&gt;
-    &lt;artifactId&gt;data-server&lt;/artifactId&gt;
-    &lt;version&gt;1.0&lt;/version&gt;
-    &lt;name&gt;data-server&lt;/name&gt;
-
-    &lt;parent&gt;
-        &lt;groupId&gt;com.test.springcloud&lt;/groupId&gt;
-        &lt;artifactId&gt;springcloud&lt;/artifactId&gt;
-        &lt;version&gt;1.0&lt;/version&gt;
-    &lt;/parent&gt;
-
-    &lt;dependencies&gt;
-
-
-    &lt;/dependencies&gt;
-&lt;/project&gt;
-</code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span></span>
+<span class="line"><span>&lt;project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"</span></span>
+<span class="line"><span>         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;</span></span>
+<span class="line"><span>    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;</span></span>
+<span class="line"><span>    &lt;groupId&gt;com.test.springcloud&lt;/groupId&gt;</span></span>
+<span class="line"><span>    &lt;artifactId&gt;data-server&lt;/artifactId&gt;</span></span>
+<span class="line"><span>    &lt;version&gt;1.0&lt;/version&gt;</span></span>
+<span class="line"><span>    &lt;name&gt;data-server&lt;/name&gt;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    &lt;parent&gt;</span></span>
+<span class="line"><span>        &lt;groupId&gt;com.test.springcloud&lt;/groupId&gt;</span></span>
+<span class="line"><span>        &lt;artifactId&gt;springcloud&lt;/artifactId&gt;</span></span>
+<span class="line"><span>        &lt;version&gt;1.0&lt;/version&gt;</span></span>
+<span class="line"><span>    &lt;/parent&gt;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    &lt;dependencies&gt;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    &lt;/dependencies&gt;</span></span>
+<span class="line"><span>&lt;/project&gt;</span></span></code></pre>
 <p>配置启动类添加注解@EnableEurekaClient</p>
-<pre><code>@SpringBootApplication
-@EnableEurekaClient
-public class DataServerApplication {
-
-    public static void main(String[] args) {
-        SpringApplication.run(DataServerApplication.class, args);
-    }
-
-}
-</code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>@SpringBootApplication</span></span>
+<span class="line"><span>@EnableEurekaClient</span></span>
+<span class="line"><span>public class DataServerApplication {</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public static void main(String[] args) {</span></span>
+<span class="line"><span>        SpringApplication.run(DataServerApplication.class, args);</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>}</span></span></code></pre>
 <p>配置application.yml</p>
-<pre><code># 端口号
-server:
-  port: 8763
-spring:
-  application:
-    name: data-server
-# 服务注册与发现相关配置
-eureka:
-  client:
-    # 服务注册地址
-    service-url:
-      defaultZone: http://localhost:8761/eureka/
-
-</code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># 端口号</span></span>
+<span class="line"><span>server:</span></span>
+<span class="line"><span>  port: 8763</span></span>
+<span class="line"><span>spring:</span></span>
+<span class="line"><span>  application:</span></span>
+<span class="line"><span>    name: data-server</span></span>
+<span class="line"><span># 服务注册与发现相关配置</span></span>
+<span class="line"><span>eureka:</span></span>
+<span class="line"><span>  client:</span></span>
+<span class="line"><span>    # 服务注册地址</span></span>
+<span class="line"><span>    service-url:</span></span>
+<span class="line"><span>      defaultZone: http://localhost:8761/eureka/</span></span></code></pre>
 <p>代码重点：</p>
 <ul>
 <li>defaultZone: <a href="http://localhost:8761/eureka/%EF%BC%8C">http://localhost:8761/eureka/，</a> 这里将该服务注册到localhost:8761</li>
 </ul>
 <p>写一个TestController.java</p>
-<pre><code>@RestController
-public class TestController {
-
-    /*
-    *  获取端口号
-    * */
-    @Value(&quot;${server.port}&quot;)
-    private String port;
-
-    /*
-    *  定义一个简单接口
-    * */
-    @GetMapping(&quot;/hi/{name}&quot;)
-    public String home(@PathVariable String name){
-        return &quot;hi&quot; + name + &quot;,I am from port :&quot; + port;
-    }
-}
-</code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>@RestController</span></span>
+<span class="line"><span>public class TestController {</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    /*</span></span>
+<span class="line"><span>    *  获取端口号</span></span>
+<span class="line"><span>    * */</span></span>
+<span class="line"><span>    @Value("${server.port}")</span></span>
+<span class="line"><span>    private String port;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    /*</span></span>
+<span class="line"><span>    *  定义一个简单接口</span></span>
+<span class="line"><span>    * */</span></span>
+<span class="line"><span>    @GetMapping("/hi/{name}")</span></span>
+<span class="line"><span>    public String home(@PathVariable String name){</span></span>
+<span class="line"><span>        return "hi" + name + ",I am from port :" + port;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre>
 <p>代码重点：</p>
 <ul>
 <li>实现了一个简易的RESTful接口</li>
