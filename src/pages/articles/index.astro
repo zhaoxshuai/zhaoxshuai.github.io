@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import { posts } from '../../data/posts';
+---
+<Base title="文章 - 赵帅的博客" active="articles">
+  <main class="page">
+    <div class="page-head">
+      <h1 class="page-title">文章<span class="en">ARTICLES</span></h1>
+      <div class="stat"><b>{posts.length}</b><br/>TOTAL POSTS<br/>SINCE 2020</div>
+    </div>
+    {posts.map((p, i) => (
+      <a class="post-row" href={`/articles/${p.slug}`}>
+        <span class="idx">{String(i + 1).padStart(2, '0')}</span>
+        <span class="t">{p.title}</span>
+        <span class="cat">{p.category}</span>
+        <span class="d">{p.date}</span>
+      </a>
+    ))}
+  </main>
+  <footer><span>© ZHAO XIAOSHUAI</span><span>BUILT WITH ASTRO</span></footer>
+</Base>

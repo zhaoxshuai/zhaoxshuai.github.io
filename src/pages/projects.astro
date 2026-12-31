@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+const projects = [
+  { name: 'GNM Web', desc: 'Google GNM 人头模型在线演示：上传照片，生成可驱动表情的 3D 人头。官方模型，工程落地。', meta: 'PYTHON · WEB · 3D', href: 'https://gnm-web.go.altare.global/' },
+  { name: 'Trip Planner Agent', desc: '多智能体旅行规划：Python / FastAPI / LangChain / MCP / RAG，个人开源学习项目。', meta: 'PYTHON · LANGCHAIN · MCP', href: 'https://github.com/zhaoxshuai/trip-planner-agent' },
+  { name: 'Fixed Asset Card Demo', desc: '固定资产卡片演示系统：卡片详情、账簿计算、来源与分配信息，Java + TypeScript。', meta: 'JAVA · TYPESCRIPT · SQL', href: 'https://github.com/zhaoxshuai/fixed-asset-card-demo' },
+  { name: '赵帅的博客', desc: '本站。2020 年 Hexo 起步，2026 年以 Astro 重建，33 篇旧文完整迁移，旧链接保留。', meta: 'ASTRO · TYPESCRIPT', href: 'https://github.com/zhaoxshuai/zhaoxshuai.github.io' },
+];
+---
+<Base title="开源项目 - 赵帅的博客" active="projects">
+  <main class="page">
+    <div class="page-head">
+      <h1 class="page-title">开源项目<span class="en">PROJECTS</span></h1>
+      <div class="stat"><b>{projects.length}</b><br/>PROJECTS</div>
+    </div>
+    <div class="grid">
+      {projects.map(p => (
+        <a class="card" href={p.href} target="_blank" rel="noreferrer">
+          <h3>{p.name}<span>↗</span></h3>
+          <p>{p.desc}</p>
+          <div class="meta">{p.meta}</div>
+        </a>
+      ))}
+    </div>
+  </main>
+  <footer><span>© ZHAO XIAOSHUAI</span><span>GITHUB.COM/ZHAOXSHUAI</span></footer>
+</Base>

@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import { posts } from '../../data/posts';
+export function getStaticPaths() {
+  return posts.map(p => ({ params: { slug: p.slug }, props: { post: p } }));
+}
+const { post } = Astro.props;
+---
+<Base title={`${post.title} - 赵帅的博客`} active="articles">
+  <main class="article">
+    <div class="cat">{post.category.toUpperCase()}</div>
+    <h1>{post.title}</h1>
+    <div class="meta">{post.date} · 赵帅</div>
+    {post.body
+      ? <div class="body" set:html={post.body} />
+      : <div class="pending">这篇是 2020 年的旧文，原文正在迁移到新站。迁移完成前，可先在<a href={`https://zhaoxshuai.github.io${post.oldPath}`} target="_blank" rel="noreferrer">旧站原文</a>阅读。</div>}
+  </main>
+  <footer><span>© ZHAO XIAOSHUAI</span><a href="/articles">← 全部文章</a></footer>
+</Base>

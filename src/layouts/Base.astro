@@ -1,0 +1,45 @@
+---
+import '@fontsource/dancing-script/700.css';
+import '../styles/global.css';
+const { title = '赵帅的博客', active = '' } = Astro.props;
+const links = [
+  { href: '/', label: '首页', key: 'home' },
+  { href: '/career', label: '人生', key: 'career' },
+  { href: '/articles', label: '文章', key: 'articles' },
+  { href: '/projects', label: '项目', key: 'projects' },
+];
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a>
+    <nav class="nav">
+      {links.map(l => <a href={l.href} class={active === l.key ? 'active' : ''}>{l.label}</a>)}
+      <a class="contact-btn" href="#" id="open-contact">联系 ↗</a>
+    </nav>
+  </header>
+  <slot />
+  <dialog id="contact-dialog">
+    <div class="contact">
+      <div class="cap"><span>CONTACT / 联系方式</span><button id="close-contact" aria-label="关闭">×</button></div>
+      <h2>Let's Connect.</h2>
+      <a class="row" href="https://github.com/zhaoxshuai" target="_blank" rel="noreferrer"><span>GITHUB</span><span>github.com/zhaoxshuai ↗</span></a>
+      <a class="row" href="mailto:746185810@qq.com"><span>EMAIL</span><span>746185810@qq.com ↗</span></a>
+    </div>
+  </dialog>
+  <script>
+    const d = document.getElementById('contact-dialog');
+    document.getElementById('open-contact')?.addEventListener('click', e => { e.preventDefault(); d.showModal(); });
+    document.getElementById('close-contact')?.addEventListener('click', () => d.close());
+    d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  </script>
+</body>
+</html>

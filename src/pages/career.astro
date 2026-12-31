@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+const years = [
+  { y: '2026', events: [
+    { m: 'NOW', t: '重启博客，折腾 AI', p: 'GNM 在线演示、AI 工作流与小工具。把六年工程经验和 AI 杠杆接起来。' },
+  ]},
+  { y: '2025', events: [
+    { m: '2025.11', t: '用友网络 · 后端高级开发', p: '固定资产财务平台：SPI 适配事项中心、TCC 事务、幂等与分布式锁、月末关账结账。' },
+    { m: '2025.09', t: '离开花旗', p: '四年全球 OTC 衍生品信用风险平台，国际化团队，与海外同事直接协作。' },
+  ]},
+  { y: '2021', events: [
+    { m: '2021.08', t: '花旗金融信息服务 · 后端开发', p: '全球 OTC 衍生品信用风险平台，日均 500 万+ 交易，Basel 监管口径。高可用、批处理性能与缓存。' },
+  ]},
+  { y: '2020', events: [
+    { m: '2020.03', t: '搭建这个博客', p: 'Hexo + GitHub Pages，第一批文章：SpringCloud、服务器、Redis。那年刚毕业。' },
+    { m: '2020.01', t: '上海艾融软件 · Java 开发', p: '银行互联网金融系统，职业生涯起点。' },
+    { m: '2020.07', t: '内蒙古工业大学 · 软件工程本科毕业', p: '2016–2020。' },
+  ]},
+];
+---
+<Base title="人生 - 赵帅的博客" active="career">
+  <main class="page">
+    <div class="page-head">
+      <h1 class="page-title">人生<span class="en">CAREER</span></h1>
+      <div class="stat"><b>6+</b><br/>YEARS BACKEND<br/>FINANCIAL SYSTEMS</div>
+    </div>
+    <div class="career">
+      <aside class="career-left">
+        <h2>赵小帅</h2>
+        <p class="sub">Backend Engineer<br/>金融级核心系统 · 高可用与性能<br/>Spring / Kafka / Redis / Oracle / MySQL / MongoDB<br/>OpenShift / Kubernetes</p>
+        <div class="tags">
+          <span>分布式系统</span><span>信用风险</span><span>高可用</span><span>性能优化</span><span>AI Agent</span><span>开源</span>
+        </div>
+        <div class="focus">FOCUS AREAS
+          <li>01 — 金融级后端系统</li>
+          <li>02 — AI 工程化落地</li>
+          <li>03 — 独立产品与开源</li>
+        </div>
+      </aside>
+      <section class="timeline">
+        {years.map(g => (
+          <div class="year">
+            <div class="y">{g.y}</div>
+            {g.events.map(e => (
+              <div class="event"><span class="m">{e.m}</span><div><h4>{e.t}</h4><p>{e.p}</p></div></div>
+            ))}
+          </div>
+        ))}
+      </section>
+    </div>
+  </main>
+  <footer><span>© ZHAO XIAOSHUAI</span><span>SHANGHAI / BEIJING</span></footer>
+</Base>

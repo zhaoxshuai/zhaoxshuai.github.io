@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+const words = ['JAVA','SPRING','KAFKA','REDIS','DISTRIBUTED SYSTEMS','FINANCIAL SYSTEMS','AI AGENT','OPEN SOURCE'];
+const marquee = [...words, ...words].map(w => `${w} ✦ `).join('');
+---
+<Base active="home">
+  <main class="home">
+    <section class="hero">
+      <img class="hero-bg" src="/hero-bg.webp" alt="" aria-hidden="true" />
+      <div class="hello">Hello, I am</div>
+      <h1 class="name zz-hero">z<span class="box">Z</span><span class="arrow">↘</span></h1>
+      <p class="role"><b>后端工程师，6 年金融系统经验。</b><br/>写过银行互联网金融、全球 OTC 衍生品信用风险平台与固定资产财务平台；现在折腾 AI Agent 和开源项目。这里记录工程实践，不写正确的废话。</p>
+      <div class="typewriter">&gt; <span id="typed"></span><span class="cursor"></span></div>
+    </section>
+    <section class="entries">
+      <a class="entry" href="/career"><span><span class="zh">人生</span><span class="en">CAREER</span></span><span class="go">→</span></a>
+      <a class="entry" href="/articles"><span><span class="zh">文章</span><span class="en">ARTICLES</span></span><span class="go">→</span></a>
+      <a class="entry" href="/projects"><span><span class="zh">开源项目</span><span class="en">PROJECTS</span></span><span class="go">→</span></a>
+    </section>
+  </main>
+  <div class="marquee"><span class="marquee-track">{marquee}{marquee}</span></div>
+  <script>
+    const lines = ['先把系统做对，再把系统做快。', '参与过的每一行代码，都要能讲清楚。', '六年后，重启这个博客。', 'AI 是杠杆，判断力是支点。'];
+    const el = document.getElementById('typed');
+    let li = 0, ci = 0, del = false;
+    function tick() {
+      const s = lines[li];
+      el.textContent = s.slice(0, ci);
+      let wait = del ? 34 : 92;
+      if (!del && ci === s.length) { wait = 2100; del = true; }
+      else if (del && ci === 0) { del = false; li = (li + 1) % lines.length; wait = 420; }
+      else ci += del ? -1 : 1;
+      setTimeout(tick, wait);
+    }
+    tick();
+  </script>
+</Base>
