@@ -10,3 +10,6 @@
 - 2026-12-31 zZ 字标定版：Dancing Script 花体、去白底（用户选 C 后要求去白底），标题+logo 同步。
 - 2026-12-31 hero 背景定版：动漫男生天台站立冥想（云海城市+星河轨迹，用户选 A），public/hero-bg.webp。
 - 2026-12-31 已上线 https://zhaoxshuai.github.io/ ：人生置顶、33篇原文全量迁移（本地27+线上补6，图片 blogimg 保留）、旧URL跳转、Dancing花体zZ去白底、天台冥想背景。源码在仓库 source 分支，master 为构建产物手动推送（GitHub App 无 workflows 权限，自动部署 workflow 文件在本地 .github/workflows/deploy.yml 未能推送；字体走 Google Fonts CDN，hero 图 base64 内嵌首页）。
+
+## 待修（2026-12-31 用户决定下次改博客时一起）
+- projects.astro 删除失效的 pr-count 引用行已在本地改好并构建通过，未部署。部署时连同 dist 一起推 master/source，实测 PR 状态为实时数据（#5285 merge 后应变紫色已合并）。

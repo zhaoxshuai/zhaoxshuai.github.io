@@ -57,7 +57,6 @@ const others = [
       const [label, cls] = LABEL[p.status] || LABEL.open;
       return `<a class="pr-row" href="https://github.com/${REPO}/pull/${p.number}" target="_blank" rel="noreferrer"><span class="pr-num">#${p.number}</span><span class="pr-title">${p.title.replace(/</g,'&lt;')}</span><span class="pr-date">${(p.created_at||'').slice(0,10)}</span><span class="pr-badge ${cls}"><i></i>${label}</span></a>`;
     }).join('');
-    document.getElementById('pr-count').textContent = prs.length;
     document.getElementById('stat-total').textContent = prs.length;
     document.getElementById('stat-approved').textContent = prs.filter(p => p.status === 'approved').length;
     document.getElementById('stat-merged').textContent = prs.filter(p => p.status === 'merged').length;
