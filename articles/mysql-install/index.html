@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>安装 MySQL - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">服务器</div><h1>安装 MySQL</h1><div class="meta">2020-04-27 · 赵帅</div><div class="body"><p>1、下载</p>
+<pre><code>cd /tmp
+wget http://repo.mysql.com/mysql-community-release-el7-5.noarch.rpm  
+rpm -ivh mysql-community-release-el7-5.noarch.rpm 
+</code></pre>
+<p>2、通过yum进行安装</p>
+<p><code>yum install mysql mysql-server mysql-devel -y</code></p>
+<p>3、启动</p>
+<p><code>systemctl start mysql.service</code></p>
+<p>4、验证</p>
+<p>安装后会自动启动，启动后会占用3306端口。 使用如下命令查看3306端口是否启动，如果启动了则表示mysql处于运行状态。</p>
+<p><code>netstat -anp|grep 3306</code></p>
+</div></main><footer><span>© ZHAO XIAOSHUAI</span><a href="/articles">← 全部文章</a></footer><dialog id="contact-dialog"><div class="contact"><div class="cap"><span>CONTACT / 联系方式</span><button id="close-contact" aria-label="关闭">×</button></div><h2>Let's Connect.</h2><a class="row" href="https://github.com/zhaoxshuai" target="_blank" rel="noreferrer"><span>GITHUB</span><span>github.com/zhaoxshuai ↗</span></a><a class="row" href="mailto:746185810@qq.com"><span>EMAIL</span><span>746185810@qq.com ↗</span></a></div></dialog><script type="module">var e=document.getElementById(`contact-dialog`);document.getElementById(`open-contact`)?.addEventListener(`click`,t=>{t.preventDefault(),e.showModal()}),document.getElementById(`close-contact`)?.addEventListener(`click`,()=>e.close()),e.addEventListener(`click`,t=>{t.target===e&&e.close()});</script></body></html>

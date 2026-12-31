@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>1.父子项目搭建 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">SPRINGCLOUD</div><h1>1.父子项目搭建</h1><div class="meta">2020-04-15 · 赵帅</div><div class="body"><h1>主项目搭建-IDEA</h1>
+<p>先搭建SpringBoot+springcloud主体架构（注意版本对应）。</p>
+<p>将父工程的src删除！没用，不会用到</p>
+<p>父工程springcloudDemo</p>
+<p>pom.xml</p>
+<pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+
+&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+  xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+  &lt;groupId&gt;com.test.springcloud&lt;/groupId&gt;
+  &lt;artifactId&gt;springcloud&lt;/artifactId&gt;
+  &lt;version&gt;1.0&lt;/version&gt;
+  &lt;packaging&gt;pom&lt;/packaging&gt;
+  &lt;name&gt;springcloud&lt;/name&gt;
+
+  &lt;!--子模块--&gt;
+  &lt;modules&gt;
+    &lt;module&gt;eureka-server&lt;/module&gt;
+  &lt;/modules&gt;
+
+  &lt;!-- 父级：SpringBoot --&gt;
+  &lt;parent&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+    &lt;version&gt;2.2.6.RELEASE&lt;/version&gt;
+  &lt;/parent&gt;
+  &lt;properties&gt;
+    &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+    &lt;maven.compiler.source&gt;1.8&lt;/maven.compiler.source&gt;
+    &lt;maven.compiler.target&gt;1.8&lt;/maven.compiler.target&gt;
+    &lt;spring-cloud.version&gt;Hoxton.SR3&lt;/spring-cloud.version&gt;
+  &lt;/properties&gt;
+
+  &lt;!--Spring Cloud 版本序列配置--&gt;
+  &lt;dependencyManagement&gt;
+    &lt;dependencies&gt;
+      &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.cloud&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-cloud-dependencies&lt;/artifactId&gt;
+        &lt;version&gt;${spring-cloud.version}&lt;/version&gt;
+        &lt;type&gt;pom&lt;/type&gt;
+        &lt;scope&gt;import&lt;/scope&gt;
+      &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+  &lt;/dependencyManagement&gt;
+
+
+  &lt;dependencies&gt;
+    &lt;!--Spring Boot 执行器组件--&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-actuator&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;!--Spring Cloud 基础--&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.cloud&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-cloud-starter&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;!--Spring Cloud 服务注册组件--&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.cloud&lt;/groupId&gt;
+      &lt;!--此处的依赖是SpringBoot2.0以后专用的，如果您使用的SpringBoot版本低于2.0请使用spring-cloud-starter-eureka-server--&gt;
+      &lt;artifactId&gt;spring-cloud-starter-netflix-eureka-server&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;!--Spring Boot Web组件--&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;!--Spring Boot 测试组件--&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-test&lt;/artifactId&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;junit&lt;/groupId&gt;
+      &lt;artifactId&gt;junit&lt;/artifactId&gt;
+      &lt;version&gt;4.11&lt;/version&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+
+  &lt;build&gt;
+    &lt;pluginManagement&gt;&lt;!-- lock down plugins versions to avoid using Maven defaults (may be moved to parent pom) --&gt;
+      &lt;plugins&gt;
+        &lt;!-- clean lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#clean_Lifecycle --&gt;
+        &lt;plugin&gt;
+          &lt;artifactId&gt;maven-clean-plugin&lt;/artifactId&gt;
+          &lt;version&gt;3.1.0&lt;/version&gt;
+        &lt;/plugin&gt;
+        &lt;!-- default lifecycle, jar packaging: see https://maven.apache.org/ref/current/maven-core/default-bindings.html#Plugin_bindings_for_jar_packaging --&gt;
+        &lt;plugin&gt;
+          &lt;artifactId&gt;maven-resources-plugin&lt;/artifactId&gt;
+          &lt;version&gt;3.0.2&lt;/version&gt;
+        &lt;/plugin&gt;
+        &lt;plugin&gt;
+          &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
+          &lt;version&gt;3.8.0&lt;/version&gt;
+        &lt;/plugin&gt;
+        &lt;plugin&gt;
+          &lt;artifactId&gt;maven-surefire-plugin&lt;/artifactId&gt;
+          &lt;version&gt;2.22.1&lt;/version&gt;
+        &lt;/plugin&gt;
+        &lt;plugin&gt;
+          &lt;artifactId&gt;maven-jar-plugin&lt;/artifactId&gt;
+          &lt;version&gt;3.0.2&lt;/version&gt;
+        &lt;/plugin&gt;
+        &lt;plugin&gt;
+          &lt;artifactId&gt;maven-install-plugin&lt;/artifactId&gt;
+          &lt;version&gt;2.5.2&lt;/version&gt;
+        &lt;/plugin&gt;
+        &lt;plugin&gt;
+          &lt;artifactId&gt;maven-deploy-plugin&lt;/artifactId&gt;
+          &lt;version&gt;2.8.2&lt;/version&gt;
+        &lt;/plugin&gt;
+        &lt;!-- site lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#site_Lifecycle --&gt;
+        &lt;plugin&gt;
+          &lt;artifactId&gt;maven-site-plugin&lt;/artifactId&gt;
+          &lt;version&gt;3.7.1&lt;/version&gt;
+        &lt;/plugin&gt;
+        &lt;plugin&gt;
+          &lt;artifactId&gt;maven-project-info-reports-plugin&lt;/artifactId&gt;
+          &lt;version&gt;3.0.0&lt;/version&gt;
+        &lt;/plugin&gt;
+      &lt;/plugins&gt;
+    &lt;/pluginManagement&gt;
+  &lt;/build&gt;
+&lt;/project&gt;
+</code></pre>
+<h1>创建服务注册中心子工程eureka-server</h1>
+<p>New module -&gt;next就行</p>
+<p>在父工程中引入modules子模块</p>
+<p><img src="/blogimg/image-20200415145101539-7361654.png" alt="image-20200415145101539"></p>
+<p>在子工程中引入父工程依赖parent</p>
+<pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+         xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+    &lt;groupId&gt;com.test.springcloud&lt;/groupId&gt;
+    &lt;artifactId&gt;eureka-server&lt;/artifactId&gt;
+    &lt;version&gt;1.0&lt;/version&gt;
+    &lt;packaging&gt;jar&lt;/packaging&gt;
+    &lt;name&gt;eureka-server&lt;/name&gt;
+
+
+    &lt;!--父工程依赖--&gt;
+    &lt;parent&gt;
+        &lt;groupId&gt;com.test.springcloud&lt;/groupId&gt;
+        &lt;artifactId&gt;springcloud&lt;/artifactId&gt;
+        &lt;version&gt;1.0&lt;/version&gt;
+    &lt;/parent&gt;
+
+    &lt;dependencies&gt;
+
+    &lt;/dependencies&gt;
+
+&lt;/project&gt;
+</code></pre>
+<p>启动程序***Application.java添加注解@EnableEurekaServer</p>
+<pre><code>@SpringBootApplication
+@EnableEurekaServer
+public class EurekaServerApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(EurekaServerApplication.class, args);
+    }
+
+}
+</code></pre>
+<p>配置application.yml</p>
+<pre><code># 端口号
+server:
+  port: 8761
+# 服务注册相关配置
+eureka:
+  # 服务实例主机名
+  instance:
+    hostname: localhost
+  # 服务提供者配置
+  client:
+    # 不进行注册（当服务注册中心是单点而非高可用时的配置方式）
+    registerWithEureka: false
+    # 不获取注册信息（当服务注册中心是单点而非高可用时的配置方式）
+    fetch-registry: false
+    # 服务注册中心地址
+    service-url:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+</code></pre>
+<p>可以访问<a href="http://localhost:8761/">http://localhost:8761/</a></p>
+</div></main><footer><span>© ZHAO XIAOSHUAI</span><a href="/articles">← 全部文章</a></footer><dialog id="contact-dialog"><div class="contact"><div class="cap"><span>CONTACT / 联系方式</span><button id="close-contact" aria-label="关闭">×</button></div><h2>Let's Connect.</h2><a class="row" href="https://github.com/zhaoxshuai" target="_blank" rel="noreferrer"><span>GITHUB</span><span>github.com/zhaoxshuai ↗</span></a><a class="row" href="mailto:746185810@qq.com"><span>EMAIL</span><span>746185810@qq.com ↗</span></a></div></dialog><script type="module">var e=document.getElementById(`contact-dialog`);document.getElementById(`open-contact`)?.addEventListener(`click`,t=>{t.preventDefault(),e.showModal()}),document.getElementById(`close-contact`)?.addEventListener(`click`,()=>e.close()),e.addEventListener(`click`,t=>{t.target===e&&e.close()});</script></body></html>

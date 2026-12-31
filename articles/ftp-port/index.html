@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FTP 4.配置端口 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">服务器</div><h1>FTP 4.配置端口</h1><div class="meta">2020-04-25 · 赵帅</div><div class="body"><p>1、两种端口</p>
+<p>vsftpd有两种端口，一个是21端口，用来监听客户端连接请求的。 这个一般说来是固定的，就一直使用21端口。
+另一种是，一旦获取到请求之后，再专门用户服务端和客户端传输数据的端口。</p>
+<p>2、配置端口</p>
+<p>打开配置文件：</p>
+<p><code>vi /etc/vsftpd/vsftpd.conf</code>
+在最后添加：</p>
+<pre><code>pasv_enable=YES
+
+pasv_min_port=30000
+
+pasv_max_port=30010
+</code></pre>
+<p>这表示使用被动模式，用于传输数据的端口分配从30000-30010之间。
+在后续的Linux开放端口教程中也会做相应的配合工作。</p>
+<p><img src="/blogimg/image-20200425124236426.png" alt="image-20200425124236426"></p>
+</div></main><footer><span>© ZHAO XIAOSHUAI</span><a href="/articles">← 全部文章</a></footer><dialog id="contact-dialog"><div class="contact"><div class="cap"><span>CONTACT / 联系方式</span><button id="close-contact" aria-label="关闭">×</button></div><h2>Let's Connect.</h2><a class="row" href="https://github.com/zhaoxshuai" target="_blank" rel="noreferrer"><span>GITHUB</span><span>github.com/zhaoxshuai ↗</span></a><a class="row" href="mailto:746185810@qq.com"><span>EMAIL</span><span>746185810@qq.com ↗</span></a></div></dialog><script type="module">var e=document.getElementById(`contact-dialog`);document.getElementById(`open-contact`)?.addEventListener(`click`,t=>{t.preventDefault(),e.showModal()}),document.getElementById(`close-contact`)?.addEventListener(`click`,()=>e.close()),e.addEventListener(`click`,t=>{t.target===e&&e.close()});</script></body></html>

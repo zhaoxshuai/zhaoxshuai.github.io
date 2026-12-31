@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>控制流 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">ON JAVA8</div><h1>控制流</h1><div class="meta">2020-09-09 · 赵帅</div><div class="body"><h1 id="Break和continue关键字用法："><a href="#Break和continue关键字用法：" class="headerlink" title="Break和continue关键字用法："></a>Break和continue关键字用法：</h1><ol>
+<li>简单的一个continue会退回最内层循环的开头（顶部），并继续执行。</li>
+<li>带有标签的continue会到达标签的位置，并重新进入紧接在那个标签后面的循环。</li>
+<li>break会中断当前循环，并移离当前标签的末尾。</li>
+<li>带标签的break会中断当前循环，并移离由那个标签指示的循环末尾。</li>
+</ol>
+<h1 id="this关键字："><a href="#this关键字：" class="headerlink" title="this关键字："></a>this关键字：</h1><p>表示当前对象。</p>
+<pre><code class="hljs java"><span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Leaf</span> </span>{
+
+    <span class="hljs-keyword">int</span> i = <span class="hljs-number">0</span>;
+
+    <span class="hljs-function">Leaf <span class="hljs-title">increment</span><span class="hljs-params">()</span> </span>{
+        i++;
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">print</span><span class="hljs-params">()</span> </span>{
+        System.out.println(<span class="hljs-string">"i = "</span> + i);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">main</span><span class="hljs-params">(String[] args)</span> </span>{
+        Leaf x = <span class="hljs-keyword">new</span> Leaf();
+        x.increment().increment().increment().print();
+    }
+}</code></pre>
+
+<p>输出：</p>
+<pre><code class="hljs java">i=<span class="hljs-number">3</span></code></pre>
+
+<h1 id="垃圾回收器如何工作？"><a href="#垃圾回收器如何工作？" class="headerlink" title="垃圾回收器如何工作？"></a>垃圾回收器如何工作？</h1><p>“自适应的、分代的、停止-复制、标记-清扫”式的垃圾回收器。</p>
+<h1 id="static关键字"><a href="#static关键字" class="headerlink" title="static关键字"></a>static关键字</h1><p>在类中只初始化一次。</p>
+<h1 id="final关键字"><a href="#final关键字" class="headerlink" title="final关键字"></a>final关键字</h1><p>被final修饰的属性不能被修改，修饰的类不能被继承。</p>
+<h1 id="多态："><a href="#多态：" class="headerlink" title="多态："></a>多态：</h1><p>多态提供了另一个维度的接口与实现分离，以解耦做什么和怎么做。多态不仅能改善代码的组织，提高代码的可读性。</p></div></main><footer><span>© ZHAO XIAOSHUAI</span><a href="/articles">← 全部文章</a></footer><dialog id="contact-dialog"><div class="contact"><div class="cap"><span>CONTACT / 联系方式</span><button id="close-contact" aria-label="关闭">×</button></div><h2>Let's Connect.</h2><a class="row" href="https://github.com/zhaoxshuai" target="_blank" rel="noreferrer"><span>GITHUB</span><span>github.com/zhaoxshuai ↗</span></a><a class="row" href="mailto:746185810@qq.com"><span>EMAIL</span><span>746185810@qq.com ↗</span></a></div></dialog><script type="module">var e=document.getElementById(`contact-dialog`);document.getElementById(`open-contact`)?.addEventListener(`click`,t=>{t.preventDefault(),e.showModal()}),document.getElementById(`close-contact`)?.addEventListener(`click`,()=>e.close()),e.addEventListener(`click`,t=>{t.target===e&&e.close()});</script></body></html>

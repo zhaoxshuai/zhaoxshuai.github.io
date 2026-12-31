@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>集合 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">ON JAVA8</div><h1>集合</h1><div class="meta">2020-09-24 · 赵帅</div><div class="body"><h1 id="集合："><a href="#集合：" class="headerlink" title="集合："></a>集合：</h1><p>List、Set、Queue（队列） 映射：Map</p>
+<h1 id="栈（Stack）：后进先出"><a href="#栈（Stack）：后进先出" class="headerlink" title="栈（Stack）：后进先出"></a>栈（Stack）：后进先出</h1><p>压入（push）、出栈（pop）</p>
+<p>java6加入ArrayDeque替代Stack：</p>
+<pre><code class="hljs java"><span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">StackTest</span> </span>{
+  <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">main</span><span class="hljs-params">(String[] args)</span> </span>{
+    Deque&lt;String&gt; stack = <span class="hljs-keyword">new</span> ArrayDeque&lt;&gt;();
+    <span class="hljs-keyword">for</span>(String s : <span class="hljs-string">"My dog has fleas"</span>.split(<span class="hljs-string">" "</span>))
+      stack.push(s);
+    <span class="hljs-keyword">while</span>(!stack.isEmpty())
+      System.out.print(stack.pop() + <span class="hljs-string">" "</span>);
+  }
+}
+<span class="hljs-comment">/* Output:</span>
+<span class="hljs-comment">fleas has dog My</span>
+<span class="hljs-comment">*/</span></code></pre>
+
+<h1 id="队列Queue："><a href="#队列Queue：" class="headerlink" title="队列Queue："></a>队列Queue：</h1></div></main><footer><span>© ZHAO XIAOSHUAI</span><a href="/articles">← 全部文章</a></footer><dialog id="contact-dialog"><div class="contact"><div class="cap"><span>CONTACT / 联系方式</span><button id="close-contact" aria-label="关闭">×</button></div><h2>Let's Connect.</h2><a class="row" href="https://github.com/zhaoxshuai" target="_blank" rel="noreferrer"><span>GITHUB</span><span>github.com/zhaoxshuai ↗</span></a><a class="row" href="mailto:746185810@qq.com"><span>EMAIL</span><span>746185810@qq.com ↗</span></a></div></dialog><script type="module">var e=document.getElementById(`contact-dialog`);document.getElementById(`open-contact`)?.addEventListener(`click`,t=>{t.preventDefault(),e.showModal()}),document.getElementById(`close-contact`)?.addEventListener(`click`,()=>e.close()),e.addEventListener(`click`,t=>{t.target===e&&e.close()});</script></body></html>

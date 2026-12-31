@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FTP 3.配置用户 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.DdnRMwTI.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/articles" class="active">文章</a><a href="/projects" class>项目</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">服务器</div><h1>FTP 3.配置用户</h1><div class="meta">2020-04-25 · 赵帅</div><div class="body"><p>1、配置用户</p>
+<p>上面创建用户，接下来给vsftpd服务器中配置该用户</p>
+<p>2、去掉匿名登录</p>
+<p>默认情况下vsftpd服务器是允许匿名登录的，不安全。要关掉</p>
+<p>首先通过vi命令打开ftp服务器配置文件：</p>
+<p><code>vi /etc/vsftpd/vsftpd.conf</code></p>
+<p>然后把本来的</p>
+<p><code>anonymous_enable=YES</code>
+修改为</p>
+<p><code>anonymous_enable=NO</code>修改完成之后，保存退出</p>
+<p><img src="/blogimg/image-20200425092359061.png" alt="image-20200425092359061"></p>
+<p>3、限制用户访问</p>
+<p>为了不让刚才创建的用户，登录后随意切换到任意目录去，做限制，只允许访问<code>/home/ftp/ftptest</code>目录以及子目录。</p>
+<p>配置方法：</p>
+<p>首先通过vi命令打开ftp服务器配置文件：</p>
+<p><code>vi /etc/vsftpd/vsftpd.conf</code></p>
+<p>找到</p>
+<pre><code>#chroot_list_enable=YES
+
+# (default follows)
+
+#chroot_list_file=/etc/vsftpd.chroot_list
+</code></pre>
+<p>修改为：</p>
+<pre><code>chroot_list_enable=YES
+
+# (default follows)
+
+chroot_list_file=/etc/vsftpd/chroot_list
+</code></pre>
+<p>chroot_list_enable=YES： 表示对用户访问进行限制
+chroot_list_file=/etc/vsftpd/chroot_list 表示对chroot_list里面指定的用户进行限制 下一个步骤用户清单就会对chroot_list 这个文件进行编辑</p>
+<p><img src="/blogimg/image-20200425093532375.png" alt="image-20200425093532375"></p>
+<p>修改完成之后，保存退出。</p>
+<p>4、用户清单</p>
+<p>在chroot_list中添加ftptest用户</p>
+<p>首先通过vi命令打开chroot_list文件(此文件本来是空的)：</p>
+<p><code>vi /etc/vsftpd/chroot_list</code></p>
+<p>然后增加一行: ftptest</p>
+<p><img src="/blogimg/image-20200425093833565.png" alt="/image-20200425093833565"></p>
+<p>修改完成之后，保存退出。</p>
+<p>5、允许写权限</p>
+<p>vsftpd服务器是这样的，一旦某个用户被限制访问了，那么默认情况下，该用户的写权限也被剥夺了。 这就导致ftp客户端连接上服务器之后无法上传文件。
+这个时候，就需要打开此用户的写权限，请按照如下办法操作：
+首先通过vi命令打开ftp服务器配置文件：</p>
+<p><code>vi /etc/vsftpd/vsftpd.conf</code>
+在最后面新加一行：</p>
+<p><code>allow_writeable_chroot=YES</code></p>
+<p><img src="/blogimg/image-20200425095349642.png" alt="image-20200425095349642"></p>
+<p>修改完成之后，保存退出。</p>
+</div></main><footer><span>© ZHAO XIAOSHUAI</span><a href="/articles">← 全部文章</a></footer><dialog id="contact-dialog"><div class="contact"><div class="cap"><span>CONTACT / 联系方式</span><button id="close-contact" aria-label="关闭">×</button></div><h2>Let's Connect.</h2><a class="row" href="https://github.com/zhaoxshuai" target="_blank" rel="noreferrer"><span>GITHUB</span><span>github.com/zhaoxshuai ↗</span></a><a class="row" href="mailto:746185810@qq.com"><span>EMAIL</span><span>746185810@qq.com ↗</span></a></div></dialog><script type="module">var e=document.getElementById(`contact-dialog`);document.getElementById(`open-contact`)?.addEventListener(`click`,t=>{t.preventDefault(),e.showModal()}),document.getElementById(`close-contact`)?.addEventListener(`click`,()=>e.close()),e.addEventListener(`click`,t=>{t.target===e&&e.close()});</script></body></html>
