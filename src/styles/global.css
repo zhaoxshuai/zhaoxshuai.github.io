@@ -225,3 +225,13 @@ footer{flex:none;border-top:1px solid var(--line);padding:20px 28px;display:flex
 .other-row:hover .desc{color:#444}
 @media(max-width:760px){.pr-row{grid-template-columns:64px 1fr;grid-template-rows:auto auto}.pr-date{display:none}.other-row{grid-template-columns:1fr auto}.other-row .desc{display:none}.feat-head{padding:28px 24px}.pr-row{padding:18px 24px}}
 .logo>span:last-child{color:#fff;font-weight:800;font-size:17px;letter-spacing:.22em;margin-left:2px}
+.journey-head{padding:64px 0 56px;border-bottom:1px solid #262626}
+.journey-head h1{font-size:clamp(56px,9vw,120px);margin:0;letter-spacing:-.01em;line-height:1.05}
+.journey-head .dot{color:#555}
+.journey-motto{margin-top:36px;font-family:var(--mono);color:#aaa;font-size:16px}
+.journey-motto .cursor{display:inline-block;width:10px;height:19px;background:#fff;vertical-align:-3px;margin-left:4px;animation:blink 1s steps(1) infinite}
+.star-band{padding:44px 0 48px;border-bottom:1px solid #262626}
+.star-label{font-family:var(--mono);font-size:13px;letter-spacing:.35em;color:#888}
+.star-row{display:flex;align-items:baseline;gap:28px;margin-top:14px;flex-wrap:wrap}
+.star-row b{font-size:clamp(56px,8vw,96px);line-height:1;letter-spacing:-.02em}
+.star-row span{color:#888}
