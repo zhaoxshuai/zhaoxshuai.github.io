@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>加了锁，为什么还会越权？——一次权限引擎的快照隔离修复 - 赵帅的博客</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="赵帅的博客：后端工程、金融系统与 AI 实践记录。"><link rel="stylesheet" href="/_astro/Base.CoFypwqt.css"></head><body><header class="topbar"><a class="logo" href="/"><span class="zz-logo">z<span class="box">Z</span></span><span>个人主页</span></a><nav class="nav"><a href="/" class>首页</a><a href="/career" class>人生</a><a href="/projects" class>项目</a><a href="/articles" class="active">文章</a><a class="contact-btn" href="#" id="open-contact">联系 ↗</a></nav></header><main class="article"><div class="cat">开源贡献</div><h1>加了锁，为什么还会越权？——一次权限引擎的快照隔离修复</h1><div class="meta">2027-01-02 · 赵帅</div><div class="body"><blockquote>
+<p>相关链接：</p>
+<ul>
+<li>Issue：<a href="https://github.com/agentscope-ai/agentscope-java/issues/5248">#5248 - PermissionEngine rule collections are mutated and read concurrently without synchronization</a></li>
+<li>PR：<a href="https://github.com/agentscope-ai/agentscope-java/pull/5285">#5285 - fix(permission): synchronize rule table access in PermissionEngine</a></li>
+<li>核心文件：<code>agentscope-core/src/main/java/io/agentscope/core/permission/PermissionEngine.java</code></li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="一问题背景为什么-permissionengine-会出现并发问题">一、问题背景：为什么 <code>PermissionEngine</code> 会出现并发问题？</h2>
+<p>在 <code>AgentScope-Java</code> 中，<code>PermissionEngine</code> 负责在 Agent 调用工具（<code>ToolBase</code>）前进行权限裁决（<code>DENY</code> / <code>ASK</code> / <code>ALLOW</code> / <code>PASSTHROUGH</code>）。</p>
+<p>问题在于，它的内部规则表使用了普通的非线程安全集合：</p>
+<ul>
+<li><code>allowRules</code> / <code>denyRules</code> / <code>askRules</code> 均为 <code>HashMap&lt;String, List&lt;PermissionRule&gt;&gt;</code>（底层列表为 <code>ArrayList</code>）。</li>
+<li>在实际运行中，<code>PermissionEngine</code> 会被多个线程并发访问：
+<ol>
+<li><strong>Agent 执行线程</strong>：调用 <code>addRule(...)</code> 动态追加规则，以及调用 <code>checkPermission(...)</code> 读取规则表；</li>
+<li><strong>HTTP 监控/管理线程</strong>（如 <code>AgentscopePermissionsEndpoint</code>）：调用 <code>getAllowRules()</code>、<code>getDenyRules()</code>、<code>getAskRules()</code> 遍历规则表。</li>
+</ol>
+</li>
+</ul>
+<p>在无同步保护的情况下，读写并发会导致：</p>
+<ul>
+<li>遍历期间结构性修改抛出 <code>ConcurrentModificationException</code>；</li>
+<li>多线程同时 <code>addIfAbsent</code> 导致 <code>ArrayList</code> 数据损坏、丢失更新或重复规则；</li>
+<li>读线程看到未完整发布的 <code>HashMap</code> / <code>ArrayList</code> 状态。</li>
+</ul>
+<hr>
+<h2 id="二第一版修复0697460加锁--不可变快照">二、第一版修复（<code>0697460</code>）：加锁 + 不可变快照</h2>
+<p>最直接的思路是在 <code>PermissionEngine</code> 内部引入一把私有锁对象：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#F97583">private</span><span style="color:#F97583"> final</span><span style="color:#E1E4E8"> Object rulesLock </span><span style="color:#F97583">=</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Object</span><span style="color:#E1E4E8">();</span></span></code></pre>
+<p>并在所有读写入口做同步：</p>
+<ol>
+<li><strong><code>addRule(PermissionRule rule)</code></strong>：在 <code>synchronized (rulesLock)</code> 内对 <code>allowRules</code> / <code>denyRules</code> / <code>askRules</code> 执行 <code>addIfAbsent</code>。</li>
+<li><strong><code>unmodifiableSnapshot(...)</code></strong>：<code>getAllowRules()</code>、<code>getDenyRules()</code>、<code>getAskRules()</code> 在 <code>rulesLock</code> 内对 <code>Map</code> 和内层 <code>List</code> 做深拷贝（<code>List.copyOf</code> + <code>Collections.unmodifiableMap</code>），避免把内部可变集合暴露出去。</li>
+<li><strong><code>rulesFor(...)</code></strong>：每次读取单个工具的规则列表时，在锁内返回 <code>List.copyOf(rules)</code>，且<strong>把 <code>tool.matchRule(...)</code> 等回调留在锁外执行</strong>，避免持锁调用外部回调引发死锁或阻塞。</li>
+</ol>
+<p>同时补充了 3 个并发单测：</p>
+<ul>
+<li><code>concurrentMutateReadAndCheck</code>：多线程并发 <code>addRule</code>、<code>checkPermission</code> 和 <code>get*Rules</code>，验证无异常且快照不可变；</li>
+<li><code>concurrentAddRuleDeduplicates</code>：并发添加相同规则时保证去重且不丢数据；</li>
+<li><code>matchRuleRunsOutsideLock</code>：验证 <code>tool.matchRule</code> 在锁外执行（即使规则匹配回调阻塞，其他线程的 <code>addRule</code> 也不会被卡住）。</li>
+</ul>
+<hr>
+<h2 id="三code-review-暴露的深层坑changes_requested跨表不一致">三、Code Review 暴露的深层坑（<code>CHANGES_REQUESTED</code>）：跨表不一致！</h2>
+<p>第一版提交后，Reviewer（<code>juruoO-o</code>）指出了一个非常经典、但单靠“每次查表加锁”无法解决的 <strong>[P1] 并发一致性问题</strong>：</p>
+<blockquote>
+<p><strong>单个锁保护了单次集合读取不抛异常，但一次 <code>checkPermission</code> 跨了多次独立的查表，可能拼出历史上从未同时存在过的规则组合！</strong></p>
+</blockquote>
+<h3 id="复现场景时序交错">复现场景（时序交错）</h3>
+<p><code>checkPermission(tool, toolInput)</code> 的裁决顺序是：</p>
+<ol>
+<li>查 <code>denyRules</code>（最高优先级）</li>
+<li>查 <code>askRules</code></li>
+<li>异步调用工具自检 <code>tool.checkPermissions(...)</code>（返回 <code>Mono&lt;PermissionDecision&gt;</code>）</li>
+<li>若工具自检返回 <code>PASSTHROUGH</code> / 空，再查 <code>allowRules</code></li>
+</ol>
+<p>假设当前处于 <code>DEFAULT</code> 模式且初始没有任何匹配规则，发生以下并发时序：</p>
+<ol>
+<li><strong>T1（检查线程）</strong>：读取 <code>denyRules</code>（空）→ 读取 <code>askRules</code>（空）→ 进入 <code>tool.checkPermissions(...)</code> 异步等待；</li>
+<li><strong>T2（变更线程）</strong>：先调用 <code>addRule(DENY)</code>，再调用 <code>addRule(ALLOW)</code>；</li>
+<li><strong>T1（检查线程）</strong>：<code>tool.checkPermissions</code> 返回 <code>PASSTHROUGH</code>，继续执行 <code>continueAfterToolCheck</code>，此时再去读 <code>allowRules</code> —— <strong>读到了新加入的 <code>ALLOW</code>，却错过了优先级更高的 <code>DENY</code>！</strong></li>
+</ol>
+<p>结果：</p>
+<ul>
+<li>变更前一致的结果应为：<code>ASK</code>；</li>
+<li>两次变更后一致的结果都应为：<code>DENY</code>；</li>
+<li>但交错执行却返回了 <strong><code>ALLOW</code></strong> —— 这是一个在任何时间点都不应该出现的非法权限放行（越权）！</li>
+</ul>
+<hr>
+<h2 id="四第二版最终修复eefe76b单次评价的-toolrulesnapshot-原子快照">四、第二版最终修复（<code>eefe76b</code>）：单次评价的 <code>ToolRuleSnapshot</code> 原子快照</h2>
+<p>为了保证单次 <code>checkPermission</code> 的<strong>快照隔离性（Snapshot Isolation）</strong>，我们把三次分散查表合并成一次原子捕获：</p>
+<h3 id="1-定义不可变快照记录">1. 定义不可变快照记录</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#F97583">private</span><span style="color:#F97583"> record</span><span style="color:#B392F0"> ToolRuleSnapshot</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#E1E4E8">        List</span><span style="color:#F97583">&lt;</span><span style="color:#E1E4E8">PermissionRule</span><span style="color:#F97583">&gt;</span><span style="color:#E1E4E8"> allow,</span></span>
+<span class="line"><span style="color:#E1E4E8">        List</span><span style="color:#F97583">&lt;</span><span style="color:#E1E4E8">PermissionRule</span><span style="color:#F97583">&gt;</span><span style="color:#E1E4E8"> deny,</span></span>
+<span class="line"><span style="color:#E1E4E8">        List</span><span style="color:#F97583">&lt;</span><span style="color:#E1E4E8">PermissionRule</span><span style="color:#F97583">&gt;</span><span style="color:#E1E4E8"> ask) {}</span></span></code></pre>
+<h3 id="2-在-checkpermission-入口持锁一次性拍快照">2. 在 <code>checkPermission</code> 入口持锁一次性拍快照</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#F97583">private</span><span style="color:#E1E4E8"> ToolRuleSnapshot </span><span style="color:#B392F0">snapshotRulesFor</span><span style="color:#E1E4E8">(String toolName) {</span></span>
+<span class="line"><span style="color:#F97583">    synchronized</span><span style="color:#E1E4E8"> (rulesLock) {</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> ToolRuleSnapshot</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#B392F0">                copyBucket</span><span style="color:#E1E4E8">(allowRules, toolName),</span></span>
+<span class="line"><span style="color:#B392F0">                copyBucket</span><span style="color:#E1E4E8">(denyRules, toolName),</span></span>
+<span class="line"><span style="color:#B392F0">                copyBucket</span><span style="color:#E1E4E8">(askRules, toolName));</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">private</span><span style="color:#F97583"> static</span><span style="color:#E1E4E8"> List</span><span style="color:#F97583">&lt;</span><span style="color:#E1E4E8">PermissionRule</span><span style="color:#F97583">&gt;</span><span style="color:#B392F0"> copyBucket</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#E1E4E8">        Map</span><span style="color:#F97583">&lt;</span><span style="color:#E1E4E8">String, List</span><span style="color:#F97583">&lt;</span><span style="color:#E1E4E8">PermissionRule</span><span style="color:#F97583">&gt;&gt;</span><span style="color:#E1E4E8"> table, String toolName) {</span></span>
+<span class="line"><span style="color:#E1E4E8">    List&lt;</span><span style="color:#F97583">PermissionRule</span><span style="color:#E1E4E8">&gt; rules </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> table.</span><span style="color:#B392F0">get</span><span style="color:#E1E4E8">(toolName);</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> rules </span><span style="color:#F97583">==</span><span style="color:#79B8FF"> null</span><span style="color:#F97583"> ?</span><span style="color:#E1E4E8"> List.</span><span style="color:#B392F0">of</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">:</span><span style="color:#E1E4E8"> List.</span><span style="color:#B392F0">copyOf</span><span style="color:#E1E4E8">(rules);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="3-全流程复用同一份快照回调仍在锁外">3. 全流程复用同一份快照，回调仍在锁外</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#E1E4E8">ToolRuleSnapshot snapshot </span><span style="color:#F97583">=</span><span style="color:#B392F0"> snapshotRulesFor</span><span style="color:#E1E4E8">(tool.</span><span style="color:#B392F0">getName</span><span style="color:#E1E4E8">());</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// 1. Deny rules</span></span>
+<span class="line"><span style="color:#E1E4E8">PermissionDecision denyDecision </span><span style="color:#F97583">=</span><span style="color:#B392F0"> checkDenyRules</span><span style="color:#E1E4E8">(tool, input, snapshot.</span><span style="color:#B392F0">deny</span><span style="color:#E1E4E8">());</span></span>
+<span class="line"><span style="color:#E1E4E8">...</span></span>
+<span class="line"><span style="color:#6A737D">// 2. Ask rules</span></span>
+<span class="line"><span style="color:#E1E4E8">PermissionDecision askDecision </span><span style="color:#F97583">=</span><span style="color:#B392F0"> checkAskRules</span><span style="color:#E1E4E8">(tool, input, snapshot.</span><span style="color:#B392F0">ask</span><span style="color:#E1E4E8">());</span></span>
+<span class="line"><span style="color:#E1E4E8">...</span></span>
+<span class="line"><span style="color:#6A737D">// 3. Tool self-check -&gt; 4. Allow rules</span></span>
+<span class="line"><span style="color:#F97583">return</span><span style="color:#B392F0"> continueAfterToolCheck</span><span style="color:#E1E4E8">(tool, input, snapshot.</span><span style="color:#B392F0">allow</span><span style="color:#E1E4E8">());</span></span></code></pre>
+<p>这样一来：</p>
+<ul>
+<li>锁的粒度极小（仅在内存里做三次 <code>List.copyOf</code>，纳秒~微秒级）；</li>
+<li>所有 <code>tool.matchRule</code>、<code>tool.checkPermissions</code>、<code>tool.generateSuggestions</code> 回调全部在锁外；</li>
+<li>无论外部如何并发 <code>addRule</code>，单次 <code>checkPermission</code> 看到的永远是同一时间点的完整规则切面，绝不会出现“旧 <code>DENY</code> + 新 <code>ALLOW</code>”的幻读组合。</li>
+</ul>
+<h3 id="4-如何写一个确定性的并发回归测试">4. 如何写一个<strong>确定性</strong>的并发回归测试？</h3>
+<p>很多同学写并发测试只会用多线程 <code>for</code> 循环跑压力测试，但压测很难稳定复现上面这种精确交错的时序。</p>
+<p>在 <code>concurrentDenyAndAllowDuringToolCheckNeverReturnsAllow</code> 中，我们用 <code>CompletableFuture</code> 构造了<strong>可控门闩（Gated Tool Check）</strong>：</p>
+<ol>
+<li>工具的 <code>checkPermissions</code> 在被调用时先触发 <code>toolCheckStarted.complete(null)</code>，然后阻塞等待 <code>releaseToolCheck</code>（即 <code>Mono.fromFuture(releaseToolCheck)</code>）；</li>
+<li>测试线程等待 <code>toolCheckStarted</code> 完成（确保检查流程已经越过了 <code>DENY</code> 和 <code>ASK</code> 检查，正停在工具自检阶段）；</li>
+<li>此时向 <code>PermissionEngine</code> 依次注册匹配的 <code>DENY</code> 规则和 <code>ALLOW</code> 规则；</li>
+<li>放行 <code>releaseToolCheck.complete(PASSTHROUGH)</code>；</li>
+<li>断言最终裁决结果一定是 <code>ASK</code>（绝不可能是 <code>ALLOW</code>）。</li>
+</ol>
+<p>这种“门闩驱动”的确定性测试比随机多线程压测更轻量、不 flaky，也能精准锁死回归风险。</p>
+<hr>
+<h2 id="五验证结果与后续-review">五、验证结果与后续 Review</h2>
+<ul>
+<li><strong>本地验证</strong>：<code>mvn -pl agentscope-core spotless:apply test -Dtest='*Permission*Test' spotless:check</code> → <strong>75/75 全部通过</strong>，Spotless 格式检查通过。</li>
+<li><strong>Reviewer 反馈</strong>：<code>juruoO-o</code> 复审后直接给出 <strong><code>APPROVED</code></strong>（并附带评价：<em>“Thanks for capturing all three rule lists together and adding the concurrent DENY/ALLOW regression. This addresses my previous concern.”</em>）。</li>
+<li><strong>CI 状态</strong>：全部 6 项检查（<code>Check License</code>、<code>Check Module Sync</code>、<code>Spring AI Alibaba Durable adapter</code>、<code>build (ubuntu-latest)</code>、<code>build (windows-latest)</code>、<code>license/cla</code>）全绿。</li>
+</ul>
+<hr>
+<h2 id="六面试复盘这段经历可以怎么讲">六、面试复盘：这段经历可以怎么讲？</h2>
+<p>如果 Java 后端一面被问到<strong>并发编程 / 线程安全 / 线上隐患排查</strong>，这个 PR 是非常扎实的真实案例：</p>
+<ol>
+<li><strong>为什么不用 <code>ConcurrentHashMap</code> 直接替换 <code>HashMap</code> 就完事？</strong>
+<ul>
+<li><code>ConcurrentHashMap</code> 只保证单次 <code>Map</code> 操作线程安全，但 value 是 <code>ArrayList</code>，依然存在并发修改异常；</li>
+<li>更重要的是：<strong>多张表（<code>deny</code> / <code>ask</code> / <code>allow</code>）之间存在业务优先级与组合不变量</strong>，即使每张表各自换成 <code>CopyOnWriteArrayList</code>，分三次读取依然会出现“跨表不一致”（类似数据库的不可重复读 / 幻读）。</li>
+</ul>
+</li>
+<li><strong>为什么不在整个 <code>checkPermission</code> 方法上加 <code>synchronized</code>？</strong>
+<ul>
+<li><code>checkPermission</code> 返回响应式 <code>Mono</code>，且内部会调用外部传入的 <code>ToolBase</code> 回调（<code>matchRule</code>、<code>checkPermissions</code>）；</li>
+<li>持锁执行未知外部回调极易导致<strong>死锁</strong>或把锁阻塞时间拉长到不可控，且响应式异步阶段（<code>flatMap</code> / <code>switchIfEmpty</code>）根本不在原调用栈的 <code>synchronized</code> 块内执行。</li>
+</ul>
+</li>
+<li><strong>最终方案的核心思想</strong>：
+<ul>
+<li><strong>锁内只做最小状态读取/修改（<code>ToolRuleSnapshot</code> 不可变快照），锁外执行业务逻辑与异步编排</strong>；</li>
+<li>并发测试不只是“多开几个线程跑”，而是能用 <code>CompletableFuture</code> / <code>CountDownLatch</code> 精确构造交错时序，把竞态条件变成 100% 可复现的单元测试。</li>
+</ul>
+</li>
+</ol>
+</div></main><footer><span>© ZHAO XIAOSHUAI</span><a href="/articles">← 全部文章</a></footer><dialog id="contact-dialog"><div class="contact"><div class="cap"><span>CONTACT / 联系方式</span><button id="close-contact" aria-label="关闭">×</button></div><h2>Let's Connect.</h2><a class="row" href="https://github.com/zhaoxshuai" target="_blank" rel="noreferrer"><span>GITHUB</span><span>github.com/zhaoxshuai ↗</span></a><a class="row" href="mailto:746185810@qq.com"><span>EMAIL</span><span>746185810@qq.com ↗</span></a></div></dialog><script type="module">var e=document.getElementById(`contact-dialog`);document.getElementById(`open-contact`)?.addEventListener(`click`,t=>{t.preventDefault(),e.showModal()}),document.getElementById(`close-contact`)?.addEventListener(`click`,()=>e.close()),e.addEventListener(`click`,t=>{t.target===e&&e.close()});</script></body></html>
